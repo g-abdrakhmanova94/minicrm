@@ -1,0 +1,1 @@
+PASS: app ORM connected to restored database, counts: (9, 8, 11)

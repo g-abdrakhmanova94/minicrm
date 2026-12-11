@@ -1,0 +1,19 @@
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.17..8.21 rows=2 width=408) (actual time=0.191..0.192 rows=3 loops=1)
+   Buffers: shared hit=13
+   ->  Incremental Sort  (cost=8.17..8.21 rows=2 width=408) (actual time=0.190..0.190 rows=3 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         Buffers: shared hit=13
+         ->  Index Scan Backward using ix_tickets_status_created on tickets  (cost=0.14..8.16 rows=1 width=408) (actual time=0.039..0.041 rows=3 loops=1)
+               Index Cond: ((status)::text = 'open'::text)
+               Filter: (archived_at IS NULL)
+               Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=136
+ Planning Time: 1.932 ms
+ Execution Time: 0.291 ms
+(15 rows)
+

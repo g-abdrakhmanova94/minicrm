@@ -1,0 +1,9 @@
+PASS Alembic 001 → head in minicrm_legacy_19fdcb93: 200|100|Old ticket → 200|100|Old ticket|normal; application ORM read legacy record
+PASS Docker backend restart, ticket #5 preserved
+PASS fault HTTP 503; SQL status|has closed_at|events = open|f|0
+PASS retry and repeat HTTP 200; SQL status|has closed_at|events = closed|t|1
+PASS direct PostgreSQL FOREIGN KEY: ERROR:  insert or update on table "tickets" violates foreign key constraint "tickets_client_id_fkey"
+PASS direct PostgreSQL CHECK: ERROR:  new row for relation "tickets" violates check constraint "ck_ticket_status"
+PASS direct PostgreSQL NOT NULL: ERROR:  null value in column "email" of relation "clients" violates not-null constraint
+PASS direct PostgreSQL UNIQUE clients: ERROR:  duplicate key value violates unique constraint "clients_email_key"
+PASS direct PostgreSQL UNIQUE history: ERROR:  duplicate key value violates unique constraint "uq_ticket_event_type"

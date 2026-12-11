@@ -1,0 +1,1 @@
+PASS: PostgreSQL restore verified; backup docs/evidence/minicrm_20261204_141615_1800.dump; restored database minicrm_restore_20261204_141615_1800

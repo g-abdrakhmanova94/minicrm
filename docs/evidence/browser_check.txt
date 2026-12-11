@@ -1,0 +1,13 @@
+PASS Escape closes dialog and restores focus
+PASS real backend offline, form retained, no success
+PASS CRUD, optional fields, status change, filter and empty search ticket=10
+PASS computed layout {"width":1440,"scroll":1440,"headX":270.078125,"tableX":270.078125,"actionHeight":37,"tableScroll":1122,"tableWidth":1122}
+PASS computed layout {"width":1040,"scroll":1040,"headX":214.265625,"tableX":214.265625,"actionHeight":37,"tableScroll":790,"tableWidth":790}
+PASS computed layout {"width":820,"scroll":820,"headX":26.234375,"tableX":26.234375,"actionHeight":37,"tableScroll":766,"tableWidth":766}
+PASS computed layout {"width":768,"scroll":768,"headX":24.5625,"tableX":24.5625,"actionHeight":37,"tableScroll":717,"tableWidth":717}
+PASS computed layout {"width":620,"scroll":620,"headX":14,"tableX":14,"actionHeight":44,"tableScroll":590,"tableWidth":590}
+PASS computed layout {"width":390,"scroll":390,"headX":14,"tableX":14,"actionHeight":44,"tableScroll":360,"tableWidth":360}
+PASS computed layout {"width":320,"scroll":320,"headX":14,"tableX":14,"actionHeight":44,"tableScroll":290,"tableWidth":290}
+PASS close, one history event, archive and history preserved on reload
+PASS HTTP event list and SQL after browser flow: closed|high|t|1
+PASS no JavaScript exceptions or unexpected HTTP errors
