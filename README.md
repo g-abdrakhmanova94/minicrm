@@ -137,10 +137,10 @@ python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m pytest -v | tee ../docs/evidence/pytest_output.txt
+python -X utf8 -m pytest -v
 ```
 
-На Windows PowerShell без `tee`: `python -m pytest -v *> ..\docs\evidence\pytest_output.txt`.
+[Сохранённый вывод pytest](docs/evidence/pytest_output.txt).
 
 - 01 CRUD + проверка БД
 - 02 Невалидные и граничные данные, несуществующий FK
