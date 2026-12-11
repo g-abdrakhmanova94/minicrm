@@ -5,7 +5,9 @@ Never deploy with real client data or expose on the Internet without auth.
 """
 import os
 from datetime import datetime, timezone
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +17,41 @@ from .models import Client, Ticket, TicketEvent
 from .schemas import ClientIn, ClientOut, TicketIn, TicketEdit, TicketOut, EventOut
 
 app = FastAPI(title='MiniCRM — общая учебная доска', version='1.0.0')
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in os.getenv('CORS_ORIGINS', 'http://localhost:5173,http://localhost:8080').split(',')], allow_credentials=False, allow_methods=['GET','POST','PATCH'], allow_headers=['Content-Type'])
+configured_origins = os.getenv(
+    'CORS_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080',
+)
+allowed_origins = [origin.strip() for origin in configured_origins.split(',') if origin.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=['GET', 'POST', 'PATCH'],
+    allow_headers=['Content-Type'],
+)
+
+
+@app.middleware('http')
+async def guard_browser_writes(request: Request, call_next):
+    origin = request.headers.get('origin')
+    if (
+        request.url.path.startswith('/api/')
+        and request.method not in {'GET', 'HEAD', 'OPTIONS'}
+        and origin is not None
+        and origin not in allowed_origins
+    ):
+        return JSONResponse(status_code=403, content={'detail': 'Источник запроса не разрешён'})
+    return await call_next(request)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request: Request, exc: RequestValidationError):
+    details = [
+        {'loc': error['loc'], 'msg': error['msg'], 'type': error['type']}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={'detail': details})
+
 
 @app.get('/api/health')
 def health(db: Session = Depends(get_db)):

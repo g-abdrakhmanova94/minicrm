@@ -2,7 +2,11 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-class ClientIn(BaseModel):
+class RequestModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ClientIn(RequestModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     company: str | None = Field(default=None, max_length=120)
@@ -18,7 +22,7 @@ class ClientOut(ClientIn):
     created_at: datetime
     archived_at: datetime | None
 
-class TicketIn(BaseModel):
+class TicketIn(RequestModel):
     client_id: int = Field(gt=0)
     title: str = Field(min_length=1, max_length=160)
     description: str = Field(default='', max_length=4000)
@@ -29,7 +33,7 @@ class TicketIn(BaseModel):
         if not value.strip(): raise ValueError('Укажите тему обращения')
         return value.strip()
 
-class TicketEdit(BaseModel):
+class TicketEdit(RequestModel):
     status: Literal['open', 'in_progress'] | None = None
     title: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=4000)
