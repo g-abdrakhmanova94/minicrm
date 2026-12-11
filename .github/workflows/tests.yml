@@ -1,0 +1,41 @@
+name: MiniCRM checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/requirements-dev.txt
+      - run: python -m pytest -v
+        working-directory: backend
+  postgresql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and start MiniCRM
+        run: |
+          cp .env.example .env
+          docker compose up --build -d --wait --wait-timeout 180
+          curl --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health
+      - name: Check migration, restart, constraints and rollback
+        run: python scripts/check_postgres.py
+      - name: Check concurrent closing
+        run: python scripts/check_parallel_postgres.py
+      - name: Inspect the query plan
+        run: bash scripts/check_index.sh
+      - name: Restore the supplied teaching backup
+        run: python scripts/restore_demo_backup.py
+      - name: Compare a fresh backup and restore, including app readback
+        run: bash scripts/check_backup.sh
+      - name: Print container logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=80
